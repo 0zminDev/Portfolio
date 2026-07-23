@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Portfolio.Api.Data;
+using Portfolio.Api.GitHub;
 
 namespace Portfolio.Api.Tests;
 
@@ -36,6 +37,19 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
 
             services.AddDbContext<PortfolioDbContext>(options =>
                 options.UseInMemoryDatabase(_dbName));
+
+            // Replace the real GitHub-backed service so integration tests never hit the network.
+            services.RemoveAll<IGitHubProjectsService>();
+            services.AddSingleton<IGitHubProjectsService>(new FakeGitHubProjectsService());
         });
+    }
+
+    /// <summary>Inserts test fixtures directly, since there's no seed data to rely on by default.</summary>
+    public async Task SeedAsync(Action<PortfolioDbContext> arrange)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
+        arrange(db);
+        await db.SaveChangesAsync();
     }
 }

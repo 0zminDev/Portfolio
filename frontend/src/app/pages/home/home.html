@@ -48,7 +48,7 @@
       <a routerLink="/projects" class="project-card">
         <div class="project-category">{{ project.category }}</div>
         <div class="project-name">{{ project.name }}</div>
-        <div class="project-desc">{{ project.description }}</div>
+        <div class="project-desc">{{ project.description || 'No description yet.' }}</div>
       </a>
     }
   </div>

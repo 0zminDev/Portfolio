@@ -11,9 +11,11 @@ describe('Projects', () => {
   let httpMock: HttpTestingController;
 
   const mockProjects: Project[] = [
-    { slug: 'flux-engine', name: 'FLUX_ENGINE', category: 'RUST · VULKAN', description: 'd', repoPath: 'a/b' },
-    { slug: 'aroundu', name: 'AROUNDU', category: 'C# · .NET', description: 'd', repoPath: 'a/c' },
-    { slug: 'sjctl', name: 'SJCTL', category: 'GO · CLI', description: 'd', repoPath: 'a/d' },
+    { slug: 'liftoff', name: 'LIFTOFF', category: 'ASSEMBLY', description: 'bootloader', repoPath: 'a/liftoff' },
+    { slug: 'aroundu', name: 'AROUNDU', category: 'C#', description: 'social app', repoPath: 'a/Aroundu' },
+    { slug: 'aicc', name: 'AICC', category: 'RUST', description: '', repoPath: 'a/aicc' },
+    { slug: 'xdgforce', name: 'XDGFORCE', category: 'RUST', description: '', repoPath: 'a/xdgforce' },
+    { slug: 'cvt', name: 'CVT', category: 'REPOSITORY', description: 'cli tool', repoPath: 'a/cvt' },
   ];
 
   beforeEach(async () => {
@@ -40,20 +42,35 @@ describe('Projects', () => {
   it('defaults to showing all projects', () => {
     fixture.detectChanges();
     httpMock.expectOne('/api/projects').flush(mockProjects);
-    expect(component.filteredProjects().length).toBe(3);
+    expect(component.filteredProjects().length).toBe(5);
   });
 
-  it('filters projects by category keyword', () => {
+  it('derives filter buttons from the languages actually present, excluding the no-language fallback', () => {
+    fixture.detectChanges();
+    httpMock.expectOne('/api/projects').flush(mockProjects);
+
+    expect(component.filters()).toEqual(['ALL', 'ASSEMBLY', 'C#', 'RUST']);
+  });
+
+  it('filters projects by primary language', () => {
     fixture.detectChanges();
     httpMock.expectOne('/api/projects').flush(mockProjects);
 
     component.setFilter('RUST');
-    expect(component.filteredProjects().map((p) => p.slug)).toEqual(['flux-engine']);
+    expect(component.filteredProjects().map((p) => p.slug).sort()).toEqual(['aicc', 'xdgforce']);
 
-    component.setFilter('GO');
-    expect(component.filteredProjects().map((p) => p.slug)).toEqual(['sjctl']);
+    component.setFilter('C#');
+    expect(component.filteredProjects().map((p) => p.slug)).toEqual(['aroundu']);
 
     component.setFilter('ALL');
-    expect(component.filteredProjects().length).toBe(3);
+    expect(component.filteredProjects().length).toBe(5);
+  });
+
+  it('repositories with no detected language are only reachable via ALL', () => {
+    fixture.detectChanges();
+    httpMock.expectOne('/api/projects').flush(mockProjects);
+
+    expect(component.filters()).not.toContain('REPOSITORY');
+    expect(component.filteredProjects().map((p) => p.slug)).toContain('cvt');
   });
 });

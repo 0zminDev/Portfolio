@@ -6,7 +6,6 @@ namespace Portfolio.Api.Data;
 
 public class PortfolioDbContext(DbContextOptions<PortfolioDbContext> options) : DbContext(options)
 {
-    public DbSet<Project> Projects => Set<Project>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<ExperienceEntry> ExperienceEntries => Set<ExperienceEntry>();
@@ -19,10 +18,6 @@ public class PortfolioDbContext(DbContextOptions<PortfolioDbContext> options) : 
         var stringListConverter = new ValueConverter<List<string>, string>(
             v => string.Join('', v),
             v => v.Length == 0 ? new List<string>() : v.Split('', StringSplitOptions.None).ToList());
-
-        modelBuilder.Entity<Project>()
-            .HasIndex(p => p.Slug)
-            .IsUnique();
 
         modelBuilder.Entity<Post>()
             .HasIndex(p => p.Slug)

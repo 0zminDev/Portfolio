@@ -4,7 +4,7 @@
 </div>
 
 <div class="filter-bar">
-  @for (filter of filters; track filter) {
+  @for (filter of filters(); track filter) {
     <button
       type="button"
       class="filter-btn"
@@ -24,7 +24,7 @@
         <span class="arrow">↗</span>
       </div>
       <div class="name">{{ project.name }}</div>
-      <div class="description">{{ project.description }}</div>
+      <div class="description">{{ project.description || 'No description yet.' }}</div>
       <div class="repo">{{ project.repoPath }}</div>
     </a>
   }

@@ -8,6 +8,8 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Portfolio: "Data Source=/data/portfolio.db"
       Cors__AllowedOrigins__0: "http://localhost:4000"
+      GitHub__Username: "0zminDev"
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
     volumes:
       - backend-data:/data
 

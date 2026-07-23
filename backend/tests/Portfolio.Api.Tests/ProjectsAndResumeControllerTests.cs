@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Portfolio.Domain.Dtos;
+using Portfolio.Domain.Entities;
 
 namespace Portfolio.Api.Tests;
 
@@ -8,27 +9,34 @@ public class ProjectsAndResumeControllerTests(PortfolioApiFactory factory) : ICl
     private readonly HttpClient _client = factory.CreateClient();
 
     [Fact]
-    public async Task GetProjects_ReturnsSeededProjects()
+    public async Task GetProjects_ReturnsProjectsFromGitHubService()
     {
         var response = await _client.GetAsync("/api/projects");
 
         response.EnsureSuccessStatusCode();
         var projects = await response.Content.ReadFromJsonAsync<List<ProjectDto>>();
         Assert.NotNull(projects);
-        Assert.Contains(projects!, p => p.Slug == "flux-engine");
-        Assert.Contains(projects!, p => p.Slug == "aroundu");
+        Assert.Equal(FakeGitHubProjectsService.DefaultProjects, projects);
     }
 
     [Fact]
-    public async Task GetResume_ReturnsExperienceEducationAndSkills()
+    public async Task GetResume_ReturnsSeededContentWhenPresent()
     {
+        await factory.SeedAsync(db =>
+        {
+            db.ExperienceEntries.Add(new ExperienceEntry
+            {
+                Title = "Resume Test Role",
+                Organization = "Resume Test Org",
+                Period = "2026 — NOW",
+                Bullets = ["Bullet one"],
+            });
+        });
+
         var response = await _client.GetAsync("/api/resume");
 
         response.EnsureSuccessStatusCode();
         var resume = await response.Content.ReadFromJsonAsync<ResumeDto>();
-        Assert.NotNull(resume);
-        Assert.NotEmpty(resume!.Experience);
-        Assert.NotEmpty(resume.Education);
-        Assert.NotEmpty(resume.Skills);
+        Assert.Contains(resume!.Experience, e => e.Title == "Resume Test Role");
     }
 }

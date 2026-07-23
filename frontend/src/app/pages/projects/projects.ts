@@ -4,7 +4,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { I18n } from '../../core/services/i18n';
 import { ProjectsApi } from '../../core/services/projects-api';
 
-type Filter = 'ALL' | 'RUST' | 'C#' | 'GO';
+const NO_LANGUAGE_CATEGORY = 'REPOSITORY';
+const ALL = 'ALL';
+
+function primaryLanguage(category: string): string {
+  return category.split(' · ')[0];
+}
 
 @Component({
   selector: 'app-projects',
@@ -18,18 +23,29 @@ export class Projects {
   private readonly projectsApi = inject(ProjectsApi);
 
   readonly projects = toSignal(this.projectsApi.getProjects(), { initialValue: [] });
-  readonly filters: Filter[] = ['ALL', 'RUST', 'C#', 'GO'];
-  readonly activeFilter = signal<Filter>('ALL');
+  readonly activeFilter = signal<string>(ALL);
+
+  /** Filter buttons derived from whatever languages are actually present, rather than a hardcoded list. */
+  readonly filters = computed<string[]>(() => {
+    const languages = new Set<string>();
+    for (const project of this.projects()) {
+      const language = primaryLanguage(project.category);
+      if (language && language !== NO_LANGUAGE_CATEGORY) {
+        languages.add(language);
+      }
+    }
+    return [ALL, ...Array.from(languages).sort()];
+  });
 
   readonly filteredProjects = computed(() => {
     const filter = this.activeFilter();
-    if (filter === 'ALL') {
+    if (filter === ALL) {
       return this.projects();
     }
-    return this.projects().filter((p) => p.category.toUpperCase().includes(filter));
+    return this.projects().filter((p) => primaryLanguage(p.category) === filter);
   });
 
-  setFilter(filter: Filter): void {
+  setFilter(filter: string): void {
     this.activeFilter.set(filter);
   }
 }

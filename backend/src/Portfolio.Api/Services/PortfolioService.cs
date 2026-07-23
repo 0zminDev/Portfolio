@@ -1,19 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Api.Data;
+using Portfolio.Api.GitHub;
 using Portfolio.Domain.Dtos;
 using Portfolio.Domain.Entities;
 
 namespace Portfolio.Api.Services;
 
-public class PortfolioService(PortfolioDbContext db) : IPortfolioService
+public class PortfolioService(PortfolioDbContext db, IGitHubProjectsService gitHubProjects) : IPortfolioService
 {
-    public async Task<IReadOnlyList<ProjectDto>> GetProjectsAsync()
-    {
-        return await db.Projects
-            .OrderBy(p => p.SortOrder)
-            .Select(p => new ProjectDto(p.Slug, p.Name, p.Category, p.Description, p.RepoPath))
-            .ToListAsync();
-    }
+    public Task<IReadOnlyList<ProjectDto>> GetProjectsAsync() => gitHubProjects.GetProjectsAsync();
 
     public async Task<IReadOnlyList<PostSummaryDto>> GetPostsAsync()
     {
