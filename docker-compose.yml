@@ -10,6 +10,8 @@ services:
       Cors__AllowedOrigins__0: "http://localhost:4000"
       GitHub__Username: "0zminDev"
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:-}
+      GITHUB_OAUTH_CLIENT_SECRET: ${GITHUB_OAUTH_CLIENT_SECRET:-}
     volumes:
       - backend-data:/data
 

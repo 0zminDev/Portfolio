@@ -18,24 +18,52 @@ const angularApp = new AngularNodeAppEngine();
 // entirely — they use API_BASE_URL directly (see app.config.server.ts).
 const apiTarget = process.env['API_BASE_URL'] ?? 'http://localhost:5289/api';
 
+const HOP_BY_HOP_REQUEST_HEADERS = new Set(['host', 'connection', 'content-length']);
+const SUPPRESSED_RESPONSE_HEADERS = new Set(['content-encoding', 'transfer-encoding', 'set-cookie']);
+
 app.use('/api', async (req, res) => {
   const targetUrl = `${apiTarget}${req.url}`;
   const hasBody = !['GET', 'HEAD'].includes(req.method);
 
+  // Forward the incoming request's headers (notably `cookie`, for the admin
+  // session) rather than a hardcoded subset, and let the browser see 3xx
+  // responses itself — required for the GitHub OAuth login/callback
+  // redirects to work through this same-origin proxy.
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (!value || HOP_BY_HOP_REQUEST_HEADERS.has(key.toLowerCase())) {
+      continue;
+    }
+    headers.set(key, Array.isArray(value) ? value.join(', ') : value);
+  }
+
+  // Tell the backend what address the browser actually used, so the GitHub
+  // OAuth handler builds its redirect_uri against the public-facing frontend
+  // rather than the backend's own (often internal-only) address. The backend
+  // must opt in via ForwardedHeadersMiddleware for this to take effect.
+  headers.set('x-forwarded-host', req.headers.host ?? '');
+  headers.set('x-forwarded-proto', req.protocol);
+
   try {
     const upstream = await fetch(targetUrl, {
       method: req.method,
-      headers: { 'content-type': req.headers['content-type'] ?? 'application/json' },
+      headers,
       body: hasBody ? (req as unknown as BodyInit) : undefined,
       duplex: hasBody ? 'half' : undefined,
+      redirect: 'manual',
     } as RequestInit);
 
     res.status(upstream.status);
     upstream.headers.forEach((value, key) => {
-      if (key.toLowerCase() !== 'content-encoding' && key.toLowerCase() !== 'transfer-encoding') {
+      if (!SUPPRESSED_RESPONSE_HEADERS.has(key.toLowerCase())) {
         res.setHeader(key, value);
       }
     });
+    const setCookies = upstream.headers.getSetCookie?.() ?? [];
+    if (setCookies.length > 0) {
+      res.setHeader('set-cookie', setCookies);
+    }
+
     res.send(Buffer.from(await upstream.arrayBuffer()));
   } catch (error) {
     res.status(502).json({ error: 'Bad gateway', detail: (error as Error).message });

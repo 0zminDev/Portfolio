@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -38,9 +39,16 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
             services.AddDbContext<PortfolioDbContext>(options =>
                 options.UseInMemoryDatabase(_dbName));
 
-            // Replace the real GitHub-backed service so integration tests never hit the network.
+            // Replace the real GitHub-backed services so integration tests never hit the network.
             services.RemoveAll<IGitHubProjectsService>();
             services.AddSingleton<IGitHubProjectsService>(new FakeGitHubProjectsService());
+            services.RemoveAll<IGitHubBlogService>();
+            services.AddSingleton<IGitHubBlogService>(new FakeGitHubBlogService());
+
+            // Make TestAuthHandler (header-driven) the effective default scheme, standing
+            // in for the real cookie/OAuth handshake, which integration tests can't perform.
+            services.AddAuthentication(options => options.DefaultScheme = TestAuthHandler.SchemeName)
+                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
         });
     }
 

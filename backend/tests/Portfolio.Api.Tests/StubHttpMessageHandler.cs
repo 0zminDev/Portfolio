@@ -25,6 +25,13 @@ public class StubHttpMessageHandler : HttpMessageHandler
     public static StubHttpMessageHandler Failing(HttpStatusCode statusCode) =>
         new(_ => new HttpResponseMessage(statusCode));
 
+    /// <summary>Routes each request to a handler keyed by its request URI, for multi-call scenarios.</summary>
+    public static StubHttpMessageHandler Routing(Func<HttpRequestMessage, HttpResponseMessage> respond) =>
+        new(respond);
+
+    public static HttpResponseMessage Json(string json, HttpStatusCode statusCode = HttpStatusCode.OK) =>
+        new(statusCode) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+
     public void FailNextRequestsWith(HttpStatusCode statusCode) => _failWith = statusCode;
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

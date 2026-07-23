@@ -1,88 +1,103 @@
-<div class="header">
-  <div class="header-left">
-    <span class="header-title">ADMIN — {{ i18n.t().adminTitle }}</span>
-    <span class="synced-badge">SYNCED</span>
+@if (!sessionLoaded()) {
+  <div class="loading">Loading…</div>
+} @else if (!session().authenticated) {
+  <div class="signin">
+    <div class="kicker">ADMIN</div>
+    <div class="page-title">{{ i18n.t().adminTitle }}</div>
+    <p class="signin-copy">Sign in with the GitHub account that owns this site to publish posts.</p>
+    <a [href]="loginUrl" class="btn btn-primary">Sign in with GitHub ↗</a>
   </div>
-  <div class="header-actions">
-    <span class="btn-outline-sm">{{ i18n.t().saveDraft }}</span>
-    <span class="btn-primary-sm">{{ i18n.t().publish }} →</span>
-  </div>
-</div>
-
-<div class="layout">
-  <div class="post-list">
-    <div class="tabs">
-      <span class="tab active">{{ i18n.t().published }} ({{ posts().length }})</span>
-      <span class="tab">{{ i18n.t().drafts }} (1)</span>
+} @else {
+  <div class="header">
+    <div class="header-left">
+      <span class="header-title">ADMIN — {{ i18n.t().adminTitle }}</span>
+      <span class="synced-badge">{{ session().login }}</span>
     </div>
-    @for (post of posts(); track post.slug; let first = $first) {
-      <div class="list-item" [class.selected]="first">
-        <div class="list-item-title">{{ post.title }}</div>
-        <div class="list-item-meta">{{ post.date }} · {{ post.tag.toLowerCase() }}</div>
-      </div>
-    }
-    <div class="new-post">+ {{ i18n.t().newPost }}</div>
-  </div>
-
-  <div class="editor">
-    <div class="editor-toolbar">
-      <span>content/posts/rust-game-engine.md</span>
-      <div class="toolbar-btns">
-        <span class="toolbar-btn active">MD</span>
-        <span class="toolbar-btn">{{ i18n.t().preview }}</span>
-      </div>
-    </div>
-    <div class="editor-body">
-      <span class="fence">---</span><br />
-      <span class="key">title:</span> Why I'm writing a game engine in Rust instead of using one<br />
-      <span class="key">date:</span> 2026-06-14<br />
-      <span class="key">tags:</span> [gamedev, rust]<br />
-      <span class="fence">---</span><br /><br />
-      Every time I mention Flux Engine, someone asks the same question: why not Unity, Godot, or Bevy? It's a fair
-      question — and the honest answer has nothing to do with those engines being bad.<br /><br />
-      <span class="key">## The renderer is the teacher</span><br /><br />
-      Vulkan doesn't let you be vague. You declare every memory barrier, every image layout transition…<span
-        class="cursor"
-      ></span>
-    </div>
-    <div class="editor-status">
-      <span>markdown · utf-8</span><span>1,240 {{ i18n.t().words }}</span>
+    <div class="header-actions">
+      <button type="button" class="btn-outline-sm" (click)="logout()">Sign out</button>
+      <button type="button" class="btn-primary-sm" [disabled]="publishing()" (click)="publish()">
+        {{ publishing() ? i18n.t().publish + '…' : i18n.t().publish + ' →' }}
+      </button>
     </div>
   </div>
 
-  <div class="sidebar">
-    <div class="sidebar-section">
-      <div class="sidebar-title">{{ i18n.t().metadata }}</div>
-      <div class="field-label">SLUG</div>
-      <div class="field-value">rust-game-engine</div>
-      <div class="field-label">TAGS</div>
-      <div class="tag-list">
-        <span class="editable-tag">gamedev ×</span>
-        <span class="editable-tag">rust ×</span>
-        <span class="add-tag">+</span>
+  <div class="layout">
+    <div class="post-list">
+      <div class="tabs">
+        <span class="tab active">{{ i18n.t().published }} ({{ posts().length }})</span>
       </div>
-      <div class="field-label">{{ i18n.t().date }}</div>
-      <div class="field-value">2026-06-14</div>
-    </div>
-    <div class="sidebar-section">
-      <div class="sidebar-title">{{ i18n.t().source }} — GITHUB</div>
-      <div class="repo-card">
-        <div class="repo-head">
-          <span class="repo-name">0zminDev/blog</span>
-          <span class="connected-badge">{{ i18n.t().connected }}</span>
+      @for (post of posts(); track post.slug) {
+        <div class="list-item" [class.selected]="selectedSlug() === post.slug" (click)="selectPost(post)">
+          <div class="list-item-title">{{ post.title }}</div>
+          <div class="list-item-meta">{{ post.date }} · {{ post.tags.join(', ') }}</div>
         </div>
-        <div class="repo-meta">
-          branch: <span class="repo-meta-value">main</span><br />
-          path: <span class="repo-meta-value">content/posts/</span><br />
-          {{ i18n.t().lastSync }}: <span class="repo-meta-value">2 min</span>
-        </div>
+      }
+      <div class="new-post" (click)="newPost()">+ {{ i18n.t().newPost }}</div>
+    </div>
+
+    <div class="editor">
+      <div class="editor-toolbar">
+        <span>content/posts/{{ selectedSlug() ?? '(new post)' }}.md</span>
       </div>
-      <div class="publish-note">{{ i18n.t().publishNote }}</div>
-      <div class="sync-log">
-        <div class="sync-line"><span class="check">✓</span><span>commit "post: rust-game-engine" → main</span></div>
-        <div class="sync-line"><span class="check">✓</span><span>CI build · 0zmin.dev {{ i18n.t().deployed }}</span></div>
+      <div class="editor-fields">
+        <label class="field">
+          <span class="field-label">TITLE</span>
+          <input
+            type="text"
+            class="field-input"
+            [value]="title()"
+            (input)="title.set($any($event.target).value)"
+            placeholder="Post title"
+          />
+        </label>
+        <textarea
+          class="editor-body"
+          [value]="body()"
+          (input)="body.set($any($event.target).value)"
+          placeholder="Write your post in markdown…"
+        ></textarea>
       </div>
-      <div class="change-repo">{{ i18n.t().changeRepo }} →</div>
+      <div class="editor-status">
+        <span>markdown · utf-8</span>
+        @if (publishError()) {
+          <span class="error-text">{{ publishError() }}</span>
+        } @else if (published()) {
+          <span class="success-text">Published ✓</span>
+        }
+        <span>{{ wordCount() }} {{ i18n.t().words }}</span>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">{{ i18n.t().metadata }}</div>
+        <label class="field-label" for="admin-date">{{ i18n.t().date }}</label>
+        <input
+          id="admin-date"
+          type="date"
+          class="field-value field-value-input"
+          [value]="date()"
+          (input)="date.set($any($event.target).value)"
+        />
+        <div class="field-label">TAGS (comma separated)</div>
+        <input
+          type="text"
+          class="field-value field-value-input"
+          [value]="tagsInput()"
+          (input)="tagsInput.set($any($event.target).value)"
+          placeholder="gamedev, rust"
+        />
+        <div class="field-label">EXCERPT (optional)</div>
+        <textarea
+          class="field-value field-value-input excerpt-input"
+          [value]="excerpt()"
+          (input)="excerpt.set($any($event.target).value)"
+        ></textarea>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">{{ i18n.t().source }} — GITHUB</div>
+        <div class="publish-note">{{ i18n.t().publishNote }}</div>
+      </div>
     </div>
   </div>
-</div>
+}

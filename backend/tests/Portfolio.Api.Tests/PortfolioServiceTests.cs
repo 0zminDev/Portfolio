@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Api.Data;
+using Portfolio.Api.GitHub;
 using Portfolio.Api.Services;
 using Portfolio.Domain.Dtos;
 using Portfolio.Domain.Entities;
@@ -17,31 +18,49 @@ public class PortfolioServiceTests
         return new PortfolioDbContext(options);
     }
 
-    private static PortfolioService CreateService(PortfolioDbContext db, FakeGitHubProjectsService? gitHub = null) =>
-        new(db, gitHub ?? new FakeGitHubProjectsService());
+    private static PortfolioService CreateService(
+        PortfolioDbContext db,
+        FakeGitHubProjectsService? projects = null,
+        FakeGitHubBlogService? blog = null) =>
+        new(db, projects ?? new FakeGitHubProjectsService(), blog ?? new FakeGitHubBlogService());
 
     [Fact]
     public async Task GetProjectsAsync_DelegatesToGitHubProjectsService()
     {
         await using var db = CreateContext();
-        var gitHub = new FakeGitHubProjectsService();
-        var service = CreateService(db, gitHub);
+        var projects = new FakeGitHubProjectsService();
+        var service = CreateService(db, projects: projects);
 
-        var projects = await service.GetProjectsAsync();
+        var result = await service.GetProjectsAsync();
 
-        Assert.Equal(FakeGitHubProjectsService.DefaultProjects, projects);
+        Assert.Equal(FakeGitHubProjectsService.DefaultProjects, result);
     }
 
     [Fact]
-    public async Task GetPostsAsync_ReturnsPostsNewestFirst()
+    public async Task GetPostsAsync_MapsBlogContentFromGitHub()
     {
         await using var db = CreateContext();
-        db.Posts.AddRange(
-            NewPost("older", date: new DateOnly(2025, 1, 1)),
-            NewPost("newer", date: new DateOnly(2026, 1, 1)));
-        await db.SaveChangesAsync();
-
         var service = CreateService(db);
+
+        var posts = await service.GetPostsAsync();
+
+        var post = Assert.Single(posts);
+        Assert.Equal("rust-game-engine", post.Slug);
+        Assert.Equal("Why I'm writing a game engine in Rust", post.Title);
+        Assert.Equal("GAMEDEV", post.Tag);
+        Assert.Equal(new DateOnly(2026, 6, 14), post.Date);
+    }
+
+    [Fact]
+    public async Task GetPostsAsync_NewestFirst()
+    {
+        await using var db = CreateContext();
+        var blog = new FakeGitHubBlogService([
+            NewBlogPost("older", new DateOnly(2025, 1, 1)),
+            NewBlogPost("newer", new DateOnly(2026, 1, 1)),
+        ]);
+        var service = CreateService(db, blog: blog);
+
         var posts = await service.GetPostsAsync();
 
         Assert.Equal(["newer", "older"], posts.Select(p => p.Slug));
@@ -59,22 +78,36 @@ public class PortfolioServiceTests
     }
 
     [Fact]
-    public async Task GetPostBySlugAsync_KnownSlug_IncludesComments()
+    public async Task GetPostBySlugAsync_KnownSlug_ReturnsGitHubContentWithZeroEngagementByDefault()
     {
         await using var db = CreateContext();
-        var post = NewPost("hello-world");
-        post.Comments.Add(new Comment
+        var service = CreateService(db);
+
+        var result = await service.GetPostBySlugAsync("rust-game-engine");
+
+        Assert.NotNull(result);
+        Assert.Equal(0, result!.LikeCount);
+        Assert.Empty(result.Comments);
+        Assert.Contains("Flux Engine", result.Content);
+    }
+
+    [Fact]
+    public async Task GetPostBySlugAsync_IncludesExistingComments()
+    {
+        await using var db = CreateContext();
+        var engagement = new Post { Slug = "rust-game-engine" };
+        engagement.Comments.Add(new Comment
         {
             Author = "@reader",
             Body = "nice post",
             CreatedAt = new DateOnly(2026, 1, 2),
             IsAuthor = false,
         });
-        db.Posts.Add(post);
+        db.Posts.Add(engagement);
         await db.SaveChangesAsync();
 
         var service = CreateService(db);
-        var result = await service.GetPostBySlugAsync("hello-world");
+        var result = await service.GetPostBySlugAsync("rust-game-engine");
 
         Assert.NotNull(result);
         Assert.Single(result!.Comments);
@@ -82,19 +115,17 @@ public class PortfolioServiceTests
     }
 
     [Fact]
-    public async Task AddCommentAsync_KnownSlug_PersistsComment()
+    public async Task AddCommentAsync_KnownSlug_CreatesEngagementRowAndPersistsComment()
     {
         await using var db = CreateContext();
-        db.Posts.Add(NewPost("hello-world"));
-        await db.SaveChangesAsync();
-
         var service = CreateService(db);
-        var comment = await service.AddCommentAsync("hello-world", new CreateCommentRequest("@tester", "Great read!"));
+
+        var comment = await service.AddCommentAsync("rust-game-engine", new CreateCommentRequest("@tester", "Great read!"));
 
         Assert.NotNull(comment);
         Assert.Equal("@tester", comment!.Author);
 
-        var post = await service.GetPostBySlugAsync("hello-world");
+        var post = await service.GetPostBySlugAsync("rust-game-engine");
         Assert.Contains(post!.Comments, c => c.Author == "@tester");
     }
 
@@ -110,27 +141,24 @@ public class PortfolioServiceTests
     }
 
     [Fact]
-    public async Task ToggleLikeAsync_Liked_IncrementsCount()
+    public async Task ToggleLikeAsync_Liked_CreatesEngagementRowAndIncrementsCount()
     {
         await using var db = CreateContext();
-        db.Posts.Add(NewPost("hello-world", likeCount: 5));
-        await db.SaveChangesAsync();
-
         var service = CreateService(db);
-        var after = await service.ToggleLikeAsync("hello-world", liked: true);
 
-        Assert.Equal(6, after);
+        var after = await service.ToggleLikeAsync("rust-game-engine", liked: true);
+
+        Assert.Equal(1, after);
+        Assert.Single(db.Posts);
     }
 
     [Fact]
-    public async Task ToggleLikeAsync_Unliked_DecrementsCountButNeverGoesNegative()
+    public async Task ToggleLikeAsync_Unliked_NeverGoesNegative()
     {
         await using var db = CreateContext();
-        db.Posts.Add(NewPost("hello-world", likeCount: 0));
-        await db.SaveChangesAsync();
-
         var service = CreateService(db);
-        var after = await service.ToggleLikeAsync("hello-world", liked: false);
+
+        var after = await service.ToggleLikeAsync("rust-game-engine", liked: false);
 
         Assert.Equal(0, after);
     }
@@ -183,15 +211,10 @@ public class PortfolioServiceTests
         Assert.Contains("C#", resume.Skills[0].Skills);
     }
 
-    private static Post NewPost(string slug, DateOnly? date = null, int likeCount = 0) => new()
-    {
-        Slug = slug,
-        Title = $"Title for {slug}",
-        Excerpt = "excerpt",
-        Content = "<p>content</p>",
-        Tag = "TAG",
-        Date = date ?? new DateOnly(2026, 1, 1),
-        ReadMinutes = 5,
-        LikeCount = likeCount,
-    };
+    private static BlogPostFile NewBlogPost(string slug, DateOnly date) => new(
+        slug,
+        new PostFrontmatter($"Title for {slug}", date, ["tag"], null),
+        "Body text here.",
+        "<p>Body text here.</p>",
+        "sha");
 }

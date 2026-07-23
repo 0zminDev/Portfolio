@@ -1,51 +1,34 @@
 using System.Net;
 using System.Net.Http.Json;
 using Portfolio.Domain.Dtos;
-using Portfolio.Domain.Entities;
 
 namespace Portfolio.Api.Tests;
 
 public class PostsControllerTests(PortfolioApiFactory factory) : IClassFixture<PortfolioApiFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
-
-    private Task SeedPostAsync(string slug, int likeCount = 0) =>
-        factory.SeedAsync(db => db.Posts.Add(new Post
-        {
-            Slug = slug,
-            Title = $"Title for {slug}",
-            Excerpt = "excerpt",
-            Content = "<p>content</p>",
-            Tag = "TAG",
-            Date = new DateOnly(2026, 1, 1),
-            ReadMinutes = 5,
-            LikeCount = likeCount,
-        }));
+    private const string KnownSlug = "rust-game-engine"; // the only post FakeGitHubBlogService knows about
 
     [Fact]
-    public async Task GetPosts_ReturnsOkWithSeededPosts()
+    public async Task GetPosts_ReturnsOkWithGitHubBackedPosts()
     {
-        await SeedPostAsync("posts-list-test");
-
         var response = await _client.GetAsync("/api/posts");
 
         response.EnsureSuccessStatusCode();
         var posts = await response.Content.ReadFromJsonAsync<List<PostSummaryDto>>();
         Assert.NotNull(posts);
-        Assert.Contains(posts!, p => p.Slug == "posts-list-test");
+        Assert.Contains(posts!, p => p.Slug == KnownSlug);
     }
 
     [Fact]
     public async Task GetPost_KnownSlug_ReturnsOk()
     {
-        await SeedPostAsync("get-post-test");
-
-        var response = await _client.GetAsync("/api/posts/get-post-test");
+        var response = await _client.GetAsync($"/api/posts/{KnownSlug}");
 
         response.EnsureSuccessStatusCode();
         var post = await response.Content.ReadFromJsonAsync<PostDetailDto>();
         Assert.NotNull(post);
-        Assert.Equal("get-post-test", post!.Slug);
+        Assert.Equal(KnownSlug, post!.Slug);
     }
 
     [Fact]
@@ -59,10 +42,8 @@ public class PostsControllerTests(PortfolioApiFactory factory) : IClassFixture<P
     [Fact]
     public async Task AddComment_ValidRequest_ReturnsOkWithComment()
     {
-        await SeedPostAsync("add-comment-test");
-
         var response = await _client.PostAsJsonAsync(
-            "/api/posts/add-comment-test/comments",
+            $"/api/posts/{KnownSlug}/comments",
             new CreateCommentRequest("@integration", "Nice post"));
 
         response.EnsureSuccessStatusCode();
@@ -72,30 +53,44 @@ public class PostsControllerTests(PortfolioApiFactory factory) : IClassFixture<P
     }
 
     [Fact]
+    public async Task AddComment_UnknownSlug_ReturnsNotFound()
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/api/posts/does-not-exist/comments",
+            new CreateCommentRequest("@integration", "Nice post"));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task AddComment_MissingBody_ReturnsBadRequest()
     {
-        await SeedPostAsync("add-comment-bad-request-test");
-
         var response = await _client.PostAsJsonAsync(
-            "/api/posts/add-comment-bad-request-test/comments",
+            $"/api/posts/{KnownSlug}/comments",
             new CreateCommentRequest("@integration", ""));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
-    public async Task ToggleLike_ValidSlug_ReturnsUpdatedCount()
+    public async Task ToggleLike_ValidSlug_IncrementsCountByOne()
     {
-        await SeedPostAsync("toggle-like-test", likeCount: 3);
+        var before = await _client.GetFromJsonAsync<PostDetailDto>($"/api/posts/{KnownSlug}");
 
-        var response = await _client.PostAsJsonAsync(
-            "/api/posts/toggle-like-test/like",
-            new { liked = true });
+        var response = await _client.PostAsJsonAsync($"/api/posts/{KnownSlug}/like", new { liked = true });
 
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<LikeResponse>();
         Assert.NotNull(body);
-        Assert.Equal(4, body!.LikeCount);
+        Assert.Equal(before!.LikeCount + 1, body!.LikeCount);
+    }
+
+    [Fact]
+    public async Task ToggleLike_UnknownSlug_ReturnsNotFound()
+    {
+        var response = await _client.PostAsJsonAsync("/api/posts/does-not-exist/like", new { liked = true });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private record LikeResponse(int LikeCount);
