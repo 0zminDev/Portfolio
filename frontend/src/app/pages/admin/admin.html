@@ -1,0 +1,88 @@
+<div class="header">
+  <div class="header-left">
+    <span class="header-title">ADMIN — {{ i18n.t().adminTitle }}</span>
+    <span class="synced-badge">SYNCED</span>
+  </div>
+  <div class="header-actions">
+    <span class="btn-outline-sm">{{ i18n.t().saveDraft }}</span>
+    <span class="btn-primary-sm">{{ i18n.t().publish }} →</span>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="post-list">
+    <div class="tabs">
+      <span class="tab active">{{ i18n.t().published }} ({{ posts().length }})</span>
+      <span class="tab">{{ i18n.t().drafts }} (1)</span>
+    </div>
+    @for (post of posts(); track post.slug; let first = $first) {
+      <div class="list-item" [class.selected]="first">
+        <div class="list-item-title">{{ post.title }}</div>
+        <div class="list-item-meta">{{ post.date }} · {{ post.tag.toLowerCase() }}</div>
+      </div>
+    }
+    <div class="new-post">+ {{ i18n.t().newPost }}</div>
+  </div>
+
+  <div class="editor">
+    <div class="editor-toolbar">
+      <span>content/posts/rust-game-engine.md</span>
+      <div class="toolbar-btns">
+        <span class="toolbar-btn active">MD</span>
+        <span class="toolbar-btn">{{ i18n.t().preview }}</span>
+      </div>
+    </div>
+    <div class="editor-body">
+      <span class="fence">---</span><br />
+      <span class="key">title:</span> Why I'm writing a game engine in Rust instead of using one<br />
+      <span class="key">date:</span> 2026-06-14<br />
+      <span class="key">tags:</span> [gamedev, rust]<br />
+      <span class="fence">---</span><br /><br />
+      Every time I mention Flux Engine, someone asks the same question: why not Unity, Godot, or Bevy? It's a fair
+      question — and the honest answer has nothing to do with those engines being bad.<br /><br />
+      <span class="key">## The renderer is the teacher</span><br /><br />
+      Vulkan doesn't let you be vague. You declare every memory barrier, every image layout transition…<span
+        class="cursor"
+      ></span>
+    </div>
+    <div class="editor-status">
+      <span>markdown · utf-8</span><span>1,240 {{ i18n.t().words }}</span>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">{{ i18n.t().metadata }}</div>
+      <div class="field-label">SLUG</div>
+      <div class="field-value">rust-game-engine</div>
+      <div class="field-label">TAGS</div>
+      <div class="tag-list">
+        <span class="editable-tag">gamedev ×</span>
+        <span class="editable-tag">rust ×</span>
+        <span class="add-tag">+</span>
+      </div>
+      <div class="field-label">{{ i18n.t().date }}</div>
+      <div class="field-value">2026-06-14</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">{{ i18n.t().source }} — GITHUB</div>
+      <div class="repo-card">
+        <div class="repo-head">
+          <span class="repo-name">0zminDev/blog</span>
+          <span class="connected-badge">{{ i18n.t().connected }}</span>
+        </div>
+        <div class="repo-meta">
+          branch: <span class="repo-meta-value">main</span><br />
+          path: <span class="repo-meta-value">content/posts/</span><br />
+          {{ i18n.t().lastSync }}: <span class="repo-meta-value">2 min</span>
+        </div>
+      </div>
+      <div class="publish-note">{{ i18n.t().publishNote }}</div>
+      <div class="sync-log">
+        <div class="sync-line"><span class="check">✓</span><span>commit "post: rust-game-engine" → main</span></div>
+        <div class="sync-line"><span class="check">✓</span><span>CI build · 0zmin.dev {{ i18n.t().deployed }}</span></div>
+      </div>
+      <div class="change-repo">{{ i18n.t().changeRepo }} →</div>
+    </div>
+  </div>
+</div>

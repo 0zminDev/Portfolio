@@ -1,0 +1,22 @@
+.footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 32px;
+  border-top: 1px solid var(--border);
+  font: 500 12px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.links {
+  display: flex;
+  gap: 24px;
+}
+
+.admin-link {
+  color: var(--fg-muted);
+}
+
+.admin-link:hover {
+  color: var(--accent);
+}

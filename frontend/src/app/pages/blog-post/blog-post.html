@@ -1,0 +1,85 @@
+@if (notFound()) {
+  <div class="not-found">
+    <p>Post not found.</p>
+    <a routerLink="/blog">{{ i18n.t().backToBlog }}</a>
+  </div>
+} @else if (post(); as p) {
+  <div class="crumb-row">
+    <a routerLink="/blog" class="back-link">← {{ i18n.t().backToBlog }}</a>
+  </div>
+
+  <article class="article">
+    <div class="meta-row">
+      <span class="tag-pill">{{ p.tag }}</span>
+      <span class="meta">{{ p.date }} · {{ p.readMinutes }} MIN</span>
+    </div>
+    <h1 class="title">{{ p.title }}</h1>
+    <div class="body" [innerHTML]="p.content"></div>
+
+    <div class="footer-row">
+      <button type="button" class="like-btn" [class.liked]="liked()" (click)="toggleLike()">
+        ♥ {{ p.likeCount }}
+      </button>
+      <span class="byline">JAKUB OŹMINA · 0ZMIN.DEV</span>
+      <a routerLink="/blog" class="more-link">{{ i18n.t().morePosts }} →</a>
+    </div>
+
+    <div class="comments">
+      <div class="comments-title">{{ i18n.t().comments }} ({{ p.comments.length }})</div>
+
+      @for (comment of topLevelComments(); track comment.id) {
+        <div class="comment">
+          <div class="comment-head">
+            <span class="comment-author">{{ comment.author }}</span>
+            <span class="comment-date">{{ comment.createdAt }}</span>
+          </div>
+          <div class="comment-body">{{ comment.body }}</div>
+          <div class="comment-actions">
+            <span>♥ {{ comment.likeCount }}</span>
+            <span>{{ i18n.t().reply }}</span>
+          </div>
+
+          @for (reply of repliesTo(comment.id); track reply.id) {
+            <div class="reply">
+              <div class="comment-head">
+                <span class="comment-author">
+                  {{ reply.author }}
+                  @if (reply.isAuthor) {
+                    <span class="author-badge">AUTHOR</span>
+                  }
+                </span>
+                <span class="comment-date">{{ reply.createdAt }}</span>
+              </div>
+              <div class="comment-body">{{ reply.body }}</div>
+              <div class="comment-actions"><span>♥ {{ reply.likeCount }}</span></div>
+            </div>
+          }
+        </div>
+      }
+
+      <form class="comment-form" (submit)="submitComment(); $event.preventDefault()">
+        <input
+          class="comment-input"
+          type="text"
+          [value]="commentAuthor()"
+          (input)="commentAuthor.set($any($event.target).value)"
+          placeholder="@you"
+          aria-label="Your name"
+        />
+        <textarea
+          class="comment-textarea"
+          [value]="commentBody()"
+          (input)="commentBody.set($any($event.target).value)"
+          [placeholder]="i18n.t().writeComment"
+          aria-label="Comment"
+        ></textarea>
+        <div class="comment-form-footer">
+          <span class="hint">markdown ok · {{ i18n.t().signIn }}</span>
+          <button type="submit" class="post-comment-btn" [disabled]="submitting()">
+            {{ i18n.t().postComment }} →
+          </button>
+        </div>
+      </form>
+    </div>
+  </article>
+}

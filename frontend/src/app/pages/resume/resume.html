@@ -1,0 +1,52 @@
+<div class="header">
+  <div>
+    <div class="kicker">RESUME / CV</div>
+    <div class="name">Jakub Oźmina</div>
+  </div>
+  <span class="btn btn-primary">{{ i18n.t().downloadCv }} (PDF) ↓</span>
+</div>
+
+<div class="body-grid">
+  <div class="main-col">
+    <div class="col-title">01 — {{ i18n.t().experience }}</div>
+    @for (job of resume().experience; track job.title) {
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">{{ job.title }}</span>
+          <span class="entry-period">{{ job.period }}</span>
+        </div>
+        <div class="entry-org">{{ job.organization }}</div>
+        <ul class="bullets">
+          @for (bullet of job.bullets; track bullet) {
+            <li>{{ bullet }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="col-title">02 — {{ i18n.t().education }}</div>
+    @for (edu of resume().education; track edu.degree) {
+      <div class="edu-entry">
+        <div>
+          <div class="edu-degree">{{ edu.degree }}</div>
+          <div class="edu-institution">{{ edu.institution }}</div>
+        </div>
+        <span class="edu-status">{{ edu.status }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="side-col">
+    <div class="col-title side-title">{{ i18n.t().skills }}</div>
+    @for (group of resume().skills; track group.name) {
+      <div class="skill-group">
+        <div class="skill-group-name">{{ group.name }}</div>
+        <div class="tags">
+          @for (skill of group.skills; track skill) {
+            <span class="tag" [class.tag-accent]="skill === 'Rust' || skill === 'Vulkan'">{{ skill }}</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

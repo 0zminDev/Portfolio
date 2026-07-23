@@ -1,0 +1,31 @@
+<div class="page-heading">
+  <div class="kicker">{{ i18n.t().projects }} — GITHUB/0ZMINDEV</div>
+  <div class="page-title">{{ i18n.t().projectsTitle }}</div>
+</div>
+
+<div class="filter-bar">
+  @for (filter of filters; track filter) {
+    <button
+      type="button"
+      class="filter-btn"
+      [class.active]="activeFilter() === filter"
+      (click)="setFilter(filter)"
+    >
+      {{ filter }}
+    </button>
+  }
+</div>
+
+<div class="project-grid">
+  @for (project of filteredProjects(); track project.slug) {
+    <a [href]="'https://github.com/' + project.repoPath" target="_blank" rel="noopener" class="project-card">
+      <div class="card-head">
+        <span class="category">{{ project.category }}</span>
+        <span class="arrow">↗</span>
+      </div>
+      <div class="name">{{ project.name }}</div>
+      <div class="description">{{ project.description }}</div>
+      <div class="repo">{{ project.repoPath }}</div>
+    </a>
+  }
+</div>

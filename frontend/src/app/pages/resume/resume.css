@@ -1,0 +1,133 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 36px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.name {
+  font: 900 44px var(--font-display);
+  color: var(--fg-strong);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.body-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+}
+
+.main-col {
+  border-right: 1px solid var(--border);
+}
+
+.col-title {
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  font: 800 18px var(--font-display);
+  color: var(--fg-strong);
+}
+
+.entry {
+  padding: 28px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.entry-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--fg-strong);
+}
+
+.entry-period {
+  font: 500 12px var(--font-mono);
+  color: var(--accent);
+}
+
+.entry-org {
+  font: 500 12px var(--font-mono);
+  color: var(--fg-muted);
+  margin-bottom: 14px;
+}
+
+.bullets {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--fg-dim);
+}
+
+.edu-entry {
+  padding: 28px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.edu-entry:last-child {
+  border-bottom: none;
+}
+
+.edu-degree {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg-strong);
+  margin-bottom: 5px;
+}
+
+.edu-institution {
+  font: 500 12px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.edu-status {
+  font: 500 12px var(--font-mono);
+  color: var(--accent);
+}
+
+.side-title {
+  padding: 20px 28px;
+}
+
+.skill-group {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.skill-group:last-child {
+  border-bottom: none;
+}
+
+.skill-group-name {
+  font: 600 11px var(--font-mono);
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  margin-bottom: 14px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .body-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .main-col {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}

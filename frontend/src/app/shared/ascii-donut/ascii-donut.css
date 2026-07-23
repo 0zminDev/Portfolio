@@ -1,0 +1,7 @@
+.donut {
+  margin: 0;
+  font: 400 13px/11.5px var(--font-mono);
+  color: var(--accent);
+  user-select: none;
+  text-shadow: 0 0 12px rgba(232, 131, 74, 0.35);
+}

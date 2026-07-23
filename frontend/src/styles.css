@@ -1,0 +1,197 @@
+:root {
+  --bg: #131210;
+  --bg-hover: #1a1815;
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.25);
+  --fg: #dcd7cf;
+  --fg-strong: #f2ede4;
+  --fg-muted: #95908a;
+  --fg-body: #c4beb4;
+  --fg-dim: #b8b2a8;
+  --accent: #e8834a;
+  --accent-hover: #f5a06b;
+  --accent-fg: #131210;
+  --font-sans: 'Archivo', sans-serif;
+  --font-display: 'Archivo Expanded', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: var(--font-sans);
+  color: var(--fg);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Shared design-system utility classes, reused across every page. */
+
+.accent {
+  color: var(--accent);
+}
+
+.kicker {
+  font: 600 12px var(--font-mono);
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  margin-bottom: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 28px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-outline {
+  border: 1px solid var(--border-strong);
+  color: var(--fg-strong);
+  font-weight: 600;
+  background: none;
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+}
+
+.tag {
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  font: 500 12px var(--font-mono);
+  color: var(--fg);
+}
+
+.tag-accent {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.info-label {
+  font: 600 11px var(--font-mono);
+  color: var(--fg-muted);
+  letter-spacing: 0.12em;
+  margin-bottom: 12px;
+}
+
+.info-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg-strong);
+  line-height: 1.5;
+}
+
+.info-sub {
+  font-weight: 400;
+  color: var(--fg-muted);
+  font-size: 13.5px;
+}
+
+.section {
+  border-bottom: 1px solid var(--border);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  font: 800 20px var(--font-display);
+  color: var(--fg-strong);
+}
+
+.section-link {
+  font: 500 12px var(--font-mono);
+  color: var(--accent);
+}
+
+.page-heading {
+  padding: 36px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-title {
+  font: 900 44px var(--font-display);
+  color: var(--fg-strong);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+/*
+ * Rendering rules for blog post bodies, which arrive from the backend as
+ * pre-authored HTML rendered via [innerHTML] (unscoped by Angular's view
+ * encapsulation), rather than page-authored template markup.
+ */
+.body h2 {
+  margin: 44px 0 18px;
+  font: 800 24px var(--font-display);
+  color: var(--fg-strong);
+}
+
+.body p {
+  margin: 0 0 24px;
+}
+
+.body pre {
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  padding: 22px 26px;
+  margin: 0 0 24px;
+  font: 400 13.5px/1.75 var(--font-mono);
+  color: var(--fg-body);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}

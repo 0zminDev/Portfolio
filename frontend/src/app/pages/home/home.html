@@ -1,0 +1,82 @@
+<div class="hero-row">
+  <div class="hero">
+    <div class="hero-text">
+      <div class="kicker">{{ i18n.t().heroKicker }}</div>
+      <h1 class="headline">
+        {{ i18n.t().hero1 }}<br />{{ i18n.t().hero2 }}<br /><span class="accent">{{ i18n.t().hero3 }}</span
+        ><br />{{ i18n.t().hero4 }}
+      </h1>
+      <div class="cta-row">
+        <span class="btn btn-primary">{{ i18n.t().downloadCv }} ↓</span>
+        <span class="btn btn-outline">GITHUB ↗</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <app-ascii-donut></app-ascii-donut>
+    </div>
+  </div>
+  <div class="info-panel">
+    <div class="info-cell">
+      <div class="info-label">{{ i18n.t().currently }}</div>
+      <div class="info-value">.NET Fullstack Dev @ SOLID.Jobs<br /><span class="info-sub">MSc Quant Finance @ UEP</span></div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">STACK</div>
+      <div class="tags">
+        <span class="tag">C#</span>
+        <span class="tag">.NET</span>
+        <span class="tag">Angular</span>
+        <span class="tag">Azure</span>
+        <span class="tag tag-accent">Rust</span>
+        <span class="tag">Vulkan</span>
+      </div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">{{ i18n.t().location }}</div>
+      <div class="info-value">Poznań, Poland<br /><span class="info-sub">0zminDev&#64;pm.me</span></div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-header">
+    <span class="section-title">01 — {{ i18n.t().projects }}</span>
+    <a routerLink="/projects" class="section-link">{{ i18n.t().allProjects }} →</a>
+  </div>
+  <div class="project-grid">
+    @for (project of featuredProjects(); track project.slug) {
+      <a routerLink="/projects" class="project-card">
+        <div class="project-category">{{ project.category }}</div>
+        <div class="project-name">{{ project.name }}</div>
+        <div class="project-desc">{{ project.description }}</div>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <span class="section-title">02 — BLOG</span>
+    <a routerLink="/blog" class="section-link">{{ i18n.t().allPosts }} →</a>
+  </div>
+  @for (post of recentPosts(); track post.slug) {
+    <a [routerLink]="['/blog', post.slug]" class="post-row">
+      <span class="post-date">{{ formatDate(post.date) }}</span>
+      <span class="post-title">{{ post.title }}</span>
+      <span class="post-arrow">→</span>
+    </a>
+  }
+</section>
+
+<section class="contact-row">
+  <div class="contact-main">
+    <div class="kicker">03 — {{ i18n.t().contact }}</div>
+    <div class="contact-email">0zminDev&#64;pm.me</div>
+    <div class="contact-sub">{{ i18n.t().contactSub }}</div>
+  </div>
+  <div class="contact-links">
+    <span class="contact-link">GITHUB <span class="accent">↗</span></span>
+    <span class="contact-link">LINKEDIN <span class="accent">↗</span></span>
+    <span class="contact-link">RSS <span class="accent">↗</span></span>
+  </div>
+</section>

@@ -1,0 +1,10 @@
+<nav class="nav">
+  <a routerLink="/" class="logo">0ZMIN.DEV</a>
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="link">{{
+    i18n.t().nav.home
+  }}</a>
+  <a routerLink="/resume" routerLinkActive="active" class="link">{{ i18n.t().nav.resume }}</a>
+  <a routerLink="/projects" routerLinkActive="active" class="link">{{ i18n.t().nav.projects }}</a>
+  <a routerLink="/blog" routerLinkActive="active" class="link">{{ i18n.t().nav.blog }}</a>
+  <button type="button" class="lang-toggle" (click)="i18n.toggle()">{{ i18n.langBtn() }}</button>
+</nav>

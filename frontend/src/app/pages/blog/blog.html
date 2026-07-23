@@ -1,0 +1,19 @@
+<div class="page-heading heading-row">
+  <div>
+    <div class="kicker">BLOG — {{ i18n.t().blogKicker }}</div>
+    <div class="page-title">{{ i18n.t().blogTitle }}</div>
+  </div>
+  <span class="rss">RSS ↗</span>
+</div>
+
+@for (post of posts(); track post.slug) {
+  <a [routerLink]="['/blog', post.slug]" class="post-row">
+    <span class="post-date">{{ post.date }}</span>
+    <div class="post-body">
+      <div class="post-title">{{ post.title }}</div>
+      <div class="post-excerpt">{{ post.excerpt }}</div>
+    </div>
+    <span class="post-tag">{{ post.tag }}</span>
+    <span class="post-arrow">→</span>
+  </a>
+}

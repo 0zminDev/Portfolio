@@ -1,0 +1,315 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.header-title {
+  font: 800 20px var(--font-display);
+  color: var(--fg-strong);
+}
+
+.synced-badge {
+  font: 500 11px var(--font-mono);
+  color: var(--bg);
+  background: #8fa387;
+  padding: 3px 8px;
+}
+
+.header-actions {
+  display: flex;
+}
+
+.btn-outline-sm {
+  padding: 12px 22px;
+  border: 1px solid var(--border-strong);
+  color: var(--fg-strong);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-outline-sm:hover {
+  border-color: var(--accent);
+}
+
+.btn-primary-sm {
+  padding: 12px 22px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary-sm:hover {
+  background: var(--accent-hover);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  min-height: 640px;
+}
+
+.post-list {
+  border-right: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  font: 500 11px var(--font-mono);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 12px 0;
+  color: var(--fg-muted);
+}
+
+.tab.active {
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.list-item {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.list-item:hover {
+  background: var(--bg-hover);
+}
+
+.list-item.selected {
+  background: var(--bg-hover);
+  border-left: 2px solid var(--accent);
+}
+
+.list-item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg-body);
+  margin-bottom: 5px;
+  line-height: 1.4;
+}
+
+.list-item.selected .list-item-title {
+  color: var(--fg-strong);
+}
+
+.list-item-meta {
+  font: 400 11px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.new-post {
+  padding: 16px 20px;
+  font: 500 12px var(--font-mono);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+}
+
+.editor-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  font: 500 11px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.toolbar-btns {
+  display: flex;
+  gap: 2px;
+}
+
+.toolbar-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--border-strong);
+  color: var(--fg-muted);
+}
+
+.toolbar-btn.active {
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+  border-color: var(--accent);
+}
+
+.editor-body {
+  flex: 1;
+  padding: 28px 32px;
+  font: 400 13.5px/1.9 var(--font-mono);
+  color: var(--fg-body);
+}
+
+.fence {
+  color: var(--fg-muted);
+}
+
+.key {
+  color: var(--accent);
+}
+
+.cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: var(--accent);
+  vertical-align: text-bottom;
+}
+
+.editor-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 24px;
+  border-top: 1px solid var(--border);
+  font: 400 11px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.sidebar-section {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-title {
+  font: 600 11px var(--font-mono);
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  margin-bottom: 16px;
+}
+
+.field-label {
+  font: 500 11px var(--font-mono);
+  color: var(--fg-muted);
+  margin-bottom: 6px;
+}
+
+.field-value {
+  border: 1px solid var(--border-strong);
+  padding: 9px 12px;
+  font: 400 12.5px var(--font-mono);
+  color: var(--fg-strong);
+  margin-bottom: 14px;
+}
+
+.tag-list {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.editable-tag {
+  padding: 4px 9px;
+  border: 1px solid var(--accent);
+  font: 500 11px var(--font-mono);
+  color: var(--accent);
+}
+
+.add-tag {
+  padding: 4px 9px;
+  border: 1px dashed var(--border-strong);
+  font: 500 11px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.repo-card {
+  border: 1px solid var(--border);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+
+.repo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.repo-name {
+  font: 500 13px var(--font-mono);
+  color: var(--fg-strong);
+}
+
+.connected-badge {
+  font: 500 10px var(--font-mono);
+  color: var(--bg);
+  background: #8fa387;
+  padding: 2px 7px;
+}
+
+.repo-meta {
+  font: 400 11.5px/1.8 var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.repo-meta-value {
+  color: var(--fg-body);
+}
+
+.publish-note {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--fg-muted);
+  margin-bottom: 16px;
+}
+
+.sync-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 400 11.5px var(--font-mono);
+  color: var(--fg-muted);
+}
+
+.sync-line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.check {
+  color: #8fa387;
+}
+
+.change-repo {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 14px;
+  font: 500 12px var(--font-mono);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .post-list,
+  .editor {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
